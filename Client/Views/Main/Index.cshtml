@@ -1,0 +1,194 @@
+﻿@model TextViewModel
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<div class="container">
+    <div class="level-selector">
+        <span class="title">Тип</span>
+        <ul class="mode-selector">
+            <li class="mode-item" data-mode="words">Слова</li>
+            <li class="mode-item" data-mode="time">Время</li>
+        </ul>
+        <div class="values">
+            <ul class="words-list">
+                <li class="value-item" data-value="25">25</li>
+                <li class="value-item" data-value="50">50</li>
+            </ul>
+            <ul class="time-list">
+                <li class="value-item" data-value="15">15</li>
+                <li class="value-item" data-value="30">30</li>
+                <li class="value-item" data-value="60">60</li>
+            </ul>
+        </div>
+        <span class="indicator"></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center;">
+        <div class="text_container">
+            @foreach (string word in Model.Text.Split(' '))
+            {
+                <span class="word_active">
+                    @foreach (char c in word)
+                    {
+                        <span class="symbol">
+                            <letter>@c</letter>
+                        </span>
+                    }
+                    <span class="symbol">
+                        <letter>ㅤ</letter>
+                    </span>
+                </span>
+            }
+        </div>
+        <button id="refresh">
+            <img alt="Update Icon" class="fa-lg" src="~/images/icon-update.svg">
+        </button>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        var text = '@Model.Text'.toLowerCase().split('');
+        var index = 0;
+        var startTime, endTime;
+
+        $(document).keypress(function (e) {
+            if (index < text.length) {
+                if (index == 0) {
+                    startTime = new Date();
+                }
+                var key = String.fromCharCode(e.which).toLowerCase();
+                if (key == text[index]) {
+                    $('.symbol').eq(index).removeClass('incorrectsymbol').addClass('correctsymbol');
+                } else {
+                    $('.symbol').eq(index).removeClass('correctsymbol').addClass('incorrectsymbol');
+                }
+                index++;
+                if (index == text.length) {
+                    endTime = new Date();
+                    var timeDiff = endTime - startTime;
+                    var typingTime = timeDiff;
+                    var correctSymbols = $('.correctsymbol').length;
+
+                        $.ajax({
+        url: '/Main/Result',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            totalTime: typingTime,
+            countCharacters: text.length,
+            correctSymbols: correctSymbols
+        }),
+        success: function () {
+            window.location.replace('/Main/Result');
+        },
+        error: function (xhr) {
+            alert('Ошибка при сохранении результата:\n' +
+                  'Статус: ' + xhr.status + '\n' +
+                  'Ответ: ' + xhr.responseText);
+        }
+    });
+
+                }
+            }
+        });
+
+        $(document).keydown(function (e) {
+            if (e.which == 8) {
+                if (index > 0) {
+                    index--;
+                    $('.symbol').eq(index).removeClass('correctsymbol incorrectsymbol');
+                }
+                e.preventDefault();
+            }
+        });
+
+        $("#refresh").click(function () {
+            location.reload();
+        });
+    });
+
+</script>
+
+<style>
+    .level-selector {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 700px;
+        padding: 10px;
+        background-color: #29335C;
+        border-radius: 5px;
+    }
+
+    .title {
+        color: #fff;
+        font-size: 16px;
+        margin-right: 10px;
+    }
+
+    .mode-selector {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .mode-item {
+        display: inline-block;
+        margin-right: 10px;
+        padding: 5px 10px;
+        background-color: #555;
+        color: #fff;
+        border-radius: 3px;
+        cursor: pointer;
+    }
+
+        .mode-item:hover {
+            background-color: #777;
+        }
+
+    .values {
+        display: flex;
+        margin-left: 10px;
+    }
+
+    .words-list, .time-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: none;
+    }
+
+    .value-item {
+        display: inline-block;
+        margin-right: 10px;
+        padding: 5px 10px;
+        background-color: #555;
+        color: #fff;
+        border-radius: 3px;
+        cursor: pointer;
+    }
+
+        .value-item:hover {
+            background-color: #777;
+        }
+
+    .indicator {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        width: 10px;
+        height: 10px;
+        background-color: #007bff;
+        border-radius: 50%;
+    }
+
+    .container {
+        display: flex;
+        gap: 10px;
+    }
+</style>

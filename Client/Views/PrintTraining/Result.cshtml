@@ -1,0 +1,24 @@
+﻿@model Client.Models.Result
+<div>
+    <div class="results-container">
+        <h2>Результаты</h2>
+
+        <div class="result-item">
+            <strong>Общее время:</strong> @Model.TotalTime
+        </div>
+        <div class="result-item">
+            <strong>Количество символов:</strong> @Model.CountCharacters
+        </div>
+        <div class="result-item">
+            <strong>Скорость ввода:</strong> @Model.Wpm
+        </div>
+        <div class="result-item">
+            <strong>Точность:</strong> @Model.Accuracy
+        </div>
+        <a asp-action="Register" asp-controller="Account" class="btn btn-secondary">Зарегистрироваться</a>
+        <a href="/Account/Register" class="btn btn-secondary">
+            Зарегистрироваться
+        </a>
+
+    </div>
+</div>
